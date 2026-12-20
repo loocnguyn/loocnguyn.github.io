@@ -11,12 +11,13 @@ const day = (date) => new Date(date).toLocaleDateString("en-US", { month: "long"
 
 for (const p of projects) {
   if (!existsSync(`shots/${p.shot}.webp`)) throw new Error(`${p.name}: shots/${p.shot}.webp is missing`);
+  if (!/^#[0-9a-f]{6}$/.test(p.color)) throw new Error(`${p.name}: "color" must look like #b4c4a2`);
   if (p.page === "releases" && !/^\d{4}-\d\d-\d\d$/.test(p.date)) throw new Error(`${p.name}: a release needs a date`);
 }
 
 for (const [slug, { title, description, list }] of Object.entries(pages)) {
   const items = list.filter((p) => p.page === slug).map((p, i) => `<li><a href="${escape(p.url)}">
-<img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}>
+<span class="cover" style="background:${escape(p.color)}"><img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}></span>
 <span><b>${escape(p.name)}</b><span class="text">${escape(p.text)}</span>${slug === "releases" ? `<time datetime="${p.date}">${day(p.date)}</time>` : ""}</span></a></li>`);
   const nav = Object.entries(pages).map(([s, p]) => `<a href="../${s}/"${s === slug ? ' aria-current="page"' : ""}>${p.title}</a>`).join("\n");
   mkdirSync(slug, { recursive: true });
