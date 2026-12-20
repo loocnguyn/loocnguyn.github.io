@@ -14,3 +14,5 @@ To add a project to the releases or tools page:
 1. Add it to `projects.json`. `page` is `releases` when several people use it together, and `tools` when one person uses it alone. A release needs a `date`. `color` goes behind the picture: pick one that stands out from it.
 2. Put a 640 x 400 picture in `shots/`.
 3. Run `node build.mjs` and push to `main`.
+
+The three pictures of the projects page are in `art/`.

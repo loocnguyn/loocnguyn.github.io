@@ -1,7 +1,7 @@
 [
-  { "name": "Recent releases", "page": "projects", "shot": "ielts", "color": "#8f6c80", "url": "../releases/", "text": "Apps to use with your friends." },
-  { "name": "Tools", "page": "projects", "shot": "doc-to-md", "color": "#b4c4a2", "url": "../tools/", "text": "Free tools I made." },
-  { "name": "Games", "page": "projects", "shot": "games", "color": "#dba583", "url": "https://loocnguyn.itch.io", "text": "Games I made, on itch.io." },
+  { "name": "Recent releases", "page": "projects", "art": "releases", "url": "../releases/", "text": "Apps to use with your friends." },
+  { "name": "Tools", "page": "projects", "art": "tools", "url": "../tools/", "text": "Free tools I made." },
+  { "name": "Games", "page": "projects", "art": "games", "url": "https://loocnguyn.itch.io", "text": "Games I made." },
   { "name": "Doc to MD", "page": "tools", "shot": "doc-to-md", "color": "#b4c4a2", "url": "https://doc-to-md-three.vercel.app", "text": "Turn and merge your docs, prompts into a clean single .md file." },
   { "name": "Reduce File Size", "page": "tools", "shot": "reduce-file-size", "color": "#dba583", "url": "https://reduce-file-size.vercel.app", "text": "Make PDF, Office and image files smaller." },
   { "name": "Awesome", "page": "tools", "shot": "awesome", "color": "#e3cd98", "url": "https://loocnguyn.github.io/awesome/", "text": "Six free libraries for making games and software." },
