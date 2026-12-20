@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const projects = JSON.parse(readFileSync("projects.json", "utf8"));
 const pages = {
-  tools: { title: "Tools", about: "Free tools I made. They run in your browser, with no account.", list: projects },
+  tools: { title: "Tools", description: "Free tools by loocnguyn.", list: projects },
   releases: { title: "Recent releases", description: "Apps by loocnguyn to use together with other people.", list: projects.toSorted((a, b) => (b.date ?? "").localeCompare(a.date ?? "")) },
 };
 const escape = (text) => text.replaceAll(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -14,7 +14,7 @@ for (const p of projects) {
   if (p.page === "releases" && !/^\d{4}-\d\d-\d\d$/.test(p.date)) throw new Error(`${p.name}: a release needs a date`);
 }
 
-for (const [slug, { title, about, description = about, list }] of Object.entries(pages)) {
+for (const [slug, { title, description, list }] of Object.entries(pages)) {
   const items = list.filter((p) => p.page === slug).map((p, i) => `<li><a href="${escape(p.url)}">
 <img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}>
 <span><b>${escape(p.name)}</b><span class="text">${escape(p.text)}</span>${slug === "releases" ? `<time datetime="${p.date}">${day(p.date)}</time>` : ""}</span></a></li>`);
@@ -44,7 +44,7 @@ ${nav}
 </header>
 <main>
 <h1>${title}</h1>
-${about ? `<p>${about}</p>\n` : ""}<ul>
+<ul>
 ${items.join("\n")}
 </ul>
 </main>

@@ -10,7 +10,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 20px;color:#a3a19e}
 nav a{padding:6px 0}
 nav a[aria-current]{color:#e6e4e1;font-weight:600}
 h1{font-size:clamp(30px,6vw,40px);line-height:1.15;letter-spacing:-.02em}
-main>p{margin-top:8px;color:#a3a19e;font-size:18px}
 ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin-top:32px}
 li a{display:block;height:100%;padding:10px;background:#262626;border-radius:18px;transition:background-color .15s}
 li img{display:block;width:100%;height:auto;border-radius:10px}
