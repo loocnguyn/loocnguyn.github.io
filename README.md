@@ -15,4 +15,4 @@ To add a project to the releases or tools page:
 2. Put a 640 x 400 picture in `shots/`.
 3. Run `node build.mjs` and push to `main`.
 
-The three pictures of the projects page are in `art/`.
+The pictures in `art/` are made from free CC0 sprites: Gothicvania by [ansimuz](https://ansimuz.itch.io), heroes by [LuizMelo](https://luizmelo.itch.io) and [16x16 DungeonTileset II](https://0x72.itch.io/dungeontileset-ii) by 0x72.

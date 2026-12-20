@@ -12,7 +12,7 @@ const day = (date) => new Date(date).toLocaleDateString("en-US", { month: "long"
 
 for (const p of projects) {
   if (p.art) {
-    if (!existsSync(`art/${p.art}.svg`)) throw new Error(`${p.name}: art/${p.art}.svg is missing`);
+    if (!existsSync(`art/${p.art}.webp`)) throw new Error(`${p.name}: art/${p.art}.webp is missing`);
     continue;
   }
   if (!existsSync(`shots/${p.shot}.webp`)) throw new Error(`${p.name}: shots/${p.shot}.webp is missing`);
@@ -22,7 +22,7 @@ for (const p of projects) {
 
 for (const [slug, { title, description, list }] of Object.entries(pages)) {
   const items = list.filter((p) => p.page === slug).map((p, i) => `<li><a href="${escape(p.url)}">
-${p.art ? `<img class="art" src="../art/${p.art}.svg" width="640" height="440" alt="">` : `<span class="cover" style="background:${escape(p.color)}"><img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}></span>`}
+${p.art ? `<img class="art" src="../art/${p.art}.webp" width="640" height="440" alt="">` : `<span class="cover" style="background:${escape(p.color)}"><img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}></span>`}
 <span><b>${escape(p.name)}</b><span class="text">${escape(p.text)}</span>${slug === "releases" ? `<time datetime="${p.date}">${day(p.date)}</time>` : ""}</span></a></li>`);
   const nav = Object.entries(pages).filter(([s]) => s !== "projects").map(([s, p]) => `<a href="../${s}/"${s === slug ? ' aria-current="page"' : ""}>${p.title}</a>`).join("\n");
   mkdirSync(slug, { recursive: true });
