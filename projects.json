@@ -1,12 +1,6 @@
 [
-  { "name": "Awesome", "page": ["releases", "tools"], "date": "2026-12-20", "shot": "awesome", "url": "https://loocnguyn.github.io/awesome/", "text": "Six free libraries for making games and software, in one place." },
-  { "name": "Database Schemas", "page": ["releases"], "date": "2026-12-19", "shot": "database-schemas", "url": "https://loocnguyn.github.io/awesome-database-schemas/", "text": "Ten tested PostgreSQL designs with diagrams, sample data and queries." },
-  { "name": "Project Checklists", "page": ["releases"], "date": "2026-12-19", "shot": "project-checklists", "url": "https://loocnguyn.github.io/awesome-architecture-security-performance/", "text": "157 checks for architecture, security and performance, and 305 tools." },
-  { "name": "Free Game Sounds", "page": ["releases"], "date": "2026-12-19", "shot": "game-sounds", "url": "https://loocnguyn.github.io/awesome-free-game-sounds/", "text": "120 original sound effects, free for any use." },
-  { "name": "Reduce File Size", "page": ["releases", "tools"], "date": "2026-12-18", "shot": "reduce-file-size", "url": "https://reduce-file-size.vercel.app", "text": "Make PDF, Office and image files smaller, right in your browser." },
-  { "name": "Free Roblox Assets", "page": ["releases"], "date": "2026-12-18", "shot": "roblox-assets", "url": "https://awesome-free-roblox-assets.vercel.app", "text": "2,200+ free models, maps, UI kits, scripts and plugins." },
-  { "name": "Game Architecture", "page": ["releases"], "date": "2026-12-18", "shot": "game-architecture", "url": "https://awesome-game-architecture.vercel.app", "text": "How to structure a game, by game type." },
-  { "name": "Free Game Assets", "page": ["releases"], "date": "2026-12-18", "shot": "game-assets", "url": "https://awesome-free-game-assets.vercel.app", "text": "600+ free asset packs with the license of each one." },
-  { "name": "IELTS With Your Friends", "page": ["releases"], "date": "2026-10-26", "shot": "ielts", "url": "https://ielts-squad.vercel.app", "text": "Free IELTS prep to practice with your friends." },
-  { "name": "Doc to MD", "page": ["tools"], "shot": "doc-to-md", "url": "https://doc-to-md-three.vercel.app", "text": "Turn and merge your docs, prompts into a clean single .md file." }
+  { "name": "Doc to MD", "page": "tools", "shot": "doc-to-md", "url": "https://doc-to-md-three.vercel.app", "text": "Turn and merge your docs, prompts into a clean single .md file." },
+  { "name": "Reduce File Size", "page": "tools", "shot": "reduce-file-size", "url": "https://reduce-file-size.vercel.app", "text": "Make PDF, Office and image files smaller, right in your browser." },
+  { "name": "Awesome", "page": "tools", "shot": "awesome", "url": "https://loocnguyn.github.io/awesome/", "text": "Six free libraries for making games and software, in one place." },
+  { "name": "IELTS With Your Friends", "page": "releases", "date": "2026-10-26", "shot": "ielts", "url": "https://ielts-squad.vercel.app", "text": "Free IELTS prep to practice with your friends." }
 ]
