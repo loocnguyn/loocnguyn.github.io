@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const projects = JSON.parse(readFileSync("projects.json", "utf8"));
 const pages = {
-  projects: { title: "Projects", description: "Apps, tools and games by loocnguyn.", list: projects },
+  projects: { title: "Things I make", description: "Apps, tools and games by loocnguyn.", list: projects },
   tools: { title: "Tools", description: "Free tools by loocnguyn.", list: projects },
   releases: { title: "Recent releases", description: "Apps by loocnguyn to use together with other people.", list: projects.toSorted((a, b) => (b.date ?? "").localeCompare(a.date ?? "")) },
 };
@@ -42,6 +42,7 @@ ${p.art ? `<img class="art" src="../art/${p.art}.svg" width="640" height="440" a
 </head>
 <body>
 <header>
+<a class="back" href="${slug === "projects" ? "../" : "../projects/"}">Back</a>
 <a class="me" href="../"><img src="../avatar.jpg" width="36" height="36" alt="">loocnguyn</a>
 ${slug === "projects" ? "" : `<nav>\n${nav}\n<a href="https://loocnguyn.itch.io">Games</a>\n</nav>\n`}</header>
 <main>
