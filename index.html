@@ -38,9 +38,8 @@ header p{color:#a3a19e;margin-top:2px}
 .make{margin-top:28px}
 .quote{margin:36px 16px 0;color:#a3a19e;font-size:15px;font-weight:400}
 .quote blockquote{margin:0;line-height:1.6}
-.quote blockquote span{display:block}
-.quote blockquote span:first-child{text-indent:-.42em}
-@media(min-width:861px){.quote blockquote{text-indent:-.42em}.quote blockquote span{display:inline}.quote blockquote span:nth-child(2)::after{content:"\A";white-space:pre}}
+.quote blockquote::before{content:"";margin-left:-.42em}
+@media(min-width:861px){.quote blockquote::before{content:none}.quote blockquote span{display:block}.quote blockquote span:first-child{text-indent:-.42em}}
 .quote figcaption{margin-top:10px;font-size:13px;color:#8a8885}
 .qr{display:block;width:148px;height:148px;margin:0 auto;background:#e6e4e1;fill:#191919;border-radius:14px}
 @media(hover:hover){.row:hover,.share:hover{background:#303030}}
@@ -53,6 +52,7 @@ header{top:0;z-index:1;display:flex;align-items:center;gap:14px;margin:0 -16px;p
 h1{font-size:20px}
 .share{margin:4px 0 0;min-height:32px;padding:0 14px;font-size:14px}
 .qr{width:96px;height:96px;margin:0;border-radius:10px}
+.quote{margin:28px 6px 0}
 }
 @media(max-height:500px){header{position:static}}
 </style>
@@ -88,7 +88,7 @@ h1{font-size:20px}
 </ul>
 <a class="row make" href="projects/"><img src="art/make.webp" width="40" height="40" alt=""><span><b>Things I make</b><small>Apps, tools and games</small></span></a>
 <figure class="quote">
-<blockquote><span>“I was ready to die anytime. </span><span>But then I met a special woman. </span><span>She made me want to go on living. </span><span>For the first time, I was afraid of death.”</span></blockquote>
+<blockquote><span>“I was ready to die anytime. But then I met a special woman. </span><span>She made me want to go on living. For the first time, I was afraid of death.”</span></blockquote>
 <figcaption>Spike Spiegel, <cite>Cowboy Bebop: The Movie</cite> (2001)</figcaption>
 </figure>
 </div>
