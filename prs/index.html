@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull requests by loocnguyn</title>
+<meta name="description" content="Pull requests by loocnguyn in other people's projects.">
+<meta name="theme-color" content="#191919">
+<meta property="og:title" content="Pull requests by loocnguyn">
+<meta property="og:description" content="Pull requests by loocnguyn in other people's projects.">
+<meta property="og:url" content="https://loocnguyn.github.io/prs/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='22' font-weight='700' fill='%23fff'%3El%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../projects.css">
+<style>
+body{max-width:720px}
+.lead{margin-top:8px;color:#bdbab6}
+h2{margin:40px 0 14px;font-size:20px;line-height:1.3}
+h2 span{margin-left:6px;color:#a3a19e;font-weight:500}
+ul{display:block;margin:0}
+li+li{margin-top:12px}
+.pr{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;background:#262626;border-radius:18px;transition:background-color .15s}
+.pr img{flex:none;width:40px;height:40px;border-radius:10px;background:#333}
+.pr>span{min-width:0;overflow-wrap:anywhere}
+.pr b{font-size:16px;font-weight:600}
+.pr small{display:block;margin-top:2px;color:#bdbab6;font-size:14px;line-height:1.4}
+.pr time{margin-top:4px;font-size:13px}
+.all{display:inline-block;margin-top:36px;color:#bdbab6;text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){.pr:hover{background:#303030}li a:hover b{text-decoration:none}.all:hover{color:#e6e4e1}}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="../">Back</a>
+<a class="me" href="../"><img src="../avatar.jpg" width="36" height="36" alt="">loocnguyn</a>
+</header>
+<main>
+<h1>Pull requests</h1>
+<p class="lead">Changes I sent to other people's projects.</p>
+<div id="list" aria-live="polite"><p class="lead">Loading...</p></div>
+<a class="all" href="https://github.com/pulls?q=is%3Apr+author%3Aloocnguyn+-user%3Aloocnguyn">See them on GitHub</a>
+</main>
+<script>
+const API = 'https://api.github.com/search/issues?q=type:pr+author:loocnguyn+-user:loocnguyn&sort=created&per_page=100';
+const KEY = 'prs';
+const list = document.querySelector('#list');
+
+const make = (tag, props, ...children) => {
+  const element = Object.assign(document.createElement(tag), props);
+  element.append(...children);
+  return element;
+};
+
+function row({ repo, title, url, date, merged }) {
+  const day = new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=80`, width: 40, height: 40, alt: '' });
+  return make('li', {}, make('a', { className: 'pr', href: url }, image, make('span', {},
+    make('b', { textContent: repo }),
+    make('small', { textContent: title }),
+    make('time', { dateTime: date, textContent: `${merged ? 'Merged' : 'Opened'} ${day}` }))));
+}
+
+function show(prs) {
+  const section = (name, items) => items.length
+    ? [make('h2', {}, name, make('span', { textContent: items.length })), make('ul', {}, ...items.map(row))]
+    : [];
+  const merged = prs.filter((pr) => pr.merged).sort((a, b) => b.date.localeCompare(a.date));
+  list.replaceChildren(...section('Merged', merged), ...section('Open', prs.filter((pr) => !pr.merged)));
+}
+
+async function load() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (saved) show(saved.prs);
+  if (saved && Date.now() - saved.at < 10 * 60 * 1000) return;
+  try {
+    const response = await fetch(API);
+    if (!response.ok) throw new Error(response.status);
+    const prs = (await response.json()).items
+      .filter((pr) => pr.state === 'open' || pr.pull_request.merged_at)
+      .map((pr) => ({
+        repo: pr.repository_url.split('/repos/')[1],
+        title: pr.title.replaceAll('`', ''),
+        url: pr.html_url,
+        merged: Boolean(pr.pull_request.merged_at),
+        date: pr.pull_request.merged_at ?? pr.created_at,
+      }));
+    show(prs);
+    try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), prs })); } catch {}
+  } catch {
+    if (!saved) list.replaceChildren(make('p', { className: 'lead', textContent: 'GitHub did not answer. Try again in a minute, or use the link below.' }));
+  }
+}
+load();
+</script>
+</body>
+</html>
