@@ -10,45 +10,66 @@
 <meta property="og:description" content="Pull requests by loocnguyn in other people's projects.">
 <meta property="og:url" content="https://loocnguyn.github.io/prs/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='22' font-weight='700' fill='%23fff'%3El%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../projects.css">
 <style>
-body{max-width:720px}
-.lead{margin-top:8px;color:#bdbab6}
-h2{margin:40px 0 14px;font-size:20px;line-height:1.3}
-h2 span{margin-left:6px;color:#a3a19e;font-weight:500}
-ul{display:block;margin:0}
-li+li{margin-top:12px}
-.pr{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;background:#262626;border-radius:18px;transition:background-color .15s}
-.pr img{flex:none;width:40px;height:40px;border-radius:10px;background:#333}
-.pr>span{min-width:0;overflow-wrap:anywhere}
-.pr b{font-size:16px;font-weight:600}
-.pr small,.sub small{display:block;margin-top:2px;color:#bdbab6;font-size:14px;line-height:1.4}
-.pr time,.sub time{margin-top:4px;font-size:13px}
-details{background:#262626;border-radius:18px}
-summary{cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 auto;border:solid #a3a19e;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
-[open]>summary::after{transform:rotate(-135deg)}
-.sub{display:block;padding:10px 16px 10px 70px;border-radius:18px;overflow-wrap:anywhere;transition:background-color .15s}
-.sub small{margin:0}
-.all{display:inline-block;margin-top:36px;color:#bdbab6;text-decoration:underline;text-underline-offset:3px}
-@media(hover:hover){.pr:hover,.sub:hover{background:#303030}li a:hover b{text-decoration:none}.all:hover{color:#e6e4e1}}
+*{box-sizing:border-box;margin:0}
+:root{color-scheme:dark}
+body{max-width:960px;margin:0 auto;padding:20px 24px 48px;background:#191919;color:#e6e4e1;font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+ul{list-style:none;padding:0}
+:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:6px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.me{display:flex}
+.me img{border-radius:50%}
+h1{font-size:18px;line-height:28px;font-weight:600}
+.filters{display:flex;gap:4px;margin-left:auto}
+button{font:inherit;color:#a3a19e;background:none;border:0;border-radius:6px;cursor:pointer}
+.filters button{min-height:32px;padding:0 10px}
+.filters [aria-pressed=true]{background:#303030;color:#e6e4e1}
+.repo{display:grid;grid-template-columns:304px minmax(0,1fr);padding:4px 0;border-top:1px solid #2e2e2e}
+.name{display:flex;align-items:center;gap:8px;align-self:start;min-height:36px;padding:6px 12px 6px 0;font-weight:600;overflow-wrap:anywhere}
+.name img{flex:none;border-radius:4px;background:#333}
+.pr{display:flex;gap:10px;min-height:36px;padding:8px;border-radius:6px}
+.pr svg{flex:none;width:16px;height:16px;margin-top:2px;fill:#3fb950}
+.pr .merged{fill:#ab7df8}
+.title{flex:1;min-width:0;overflow-wrap:anywhere}
+.num,time{color:#a3a19e}
+time{flex:none;font-variant-numeric:tabular-nums}
+.more{min-height:32px;padding:0 8px 0 34px}
+.note{padding:16px 0;color:#a3a19e}
+.all{display:inline-block;margin-top:12px;padding:6px 0;color:#a3a19e;text-decoration:underline;text-underline-offset:3px}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(hover:hover){.pr:hover{background:#262626}button:hover,.all:hover{color:#e6e4e1}}
+@media(max-width:700px){
+body{padding:12px 16px 40px}
+.filters{width:100%;margin-left:-10px}
+.repo{display:block;padding:6px 0}
+.name{min-height:28px;padding:4px 0}
+.pr{padding:8px 0}
+.more{padding-left:26px}
+}
 </style>
 </head>
 <body>
 <header>
-<a class="back" href="../">Back</a>
-<a class="me" href="../"><img src="../avatar.jpg" width="36" height="36" alt="">loocnguyn</a>
+<a class="me" href="../" aria-label="Back to loocnguyn"><img src="../avatar.jpg" width="28" height="28" alt=""></a>
+<h1>Pull requests</h1>
+<div class="filters" role="group" aria-label="Filter"></div>
 </header>
 <main>
-<h1>Pull requests</h1>
-<div id="list" aria-live="polite"><p class="lead">Loading...</p></div>
+<div id="list"><p class="note">Loading...</p></div>
 <a class="all" href="https://github.com/pulls?q=is%3Apr+author%3Aloocnguyn+-user%3Aloocnguyn">See them on GitHub</a>
 </main>
 <script>
 const API = 'https://api.github.com/search/issues?q=type:pr+author:loocnguyn+-user:loocnguyn&sort=created&per_page=100';
 const KEY = 'prs';
+const LIMIT = 4;
+const ICONS = {
+  Merged: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z',
+  Open: 'M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z',
+};
 const list = document.querySelector('#list');
+const filters = document.querySelector('.filters');
+let filter = 'All';
 
 const make = (tag, props, ...children) => {
   const element = Object.assign(document.createElement(tag), props);
@@ -56,34 +77,60 @@ const make = (tag, props, ...children) => {
   return element;
 };
 
-const day = (date) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-const when = ({ date, merged }) => make('time', { dateTime: date, textContent: `${merged ? 'Merged' : 'Opened'} ${day(date)}` });
-
-function card(repo, prs) {
-  const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=80`, width: 40, height: 40, alt: '' });
-  const name = make('b', { textContent: repo });
-  if (prs.length === 1) {
-    const [pr] = prs;
-    return make('li', {}, make('a', { className: 'pr', href: pr.url }, image,
-      make('span', {}, name, make('small', { textContent: pr.title }), when(pr))));
-  }
-  return make('li', {}, make('details', {},
-    make('summary', { className: 'pr' }, image, make('span', {}, name, make('small', { textContent: `${prs.length} pull requests` }))),
-    ...prs.map((pr) => make('a', { className: 'sub', href: pr.url }, make('small', { textContent: pr.title }), when(pr)))));
+function icon(state) {
+  const template = make('template', { innerHTML: `<svg viewBox="0 0 16 16" class="${state.toLowerCase()}" aria-hidden="true"><path d="${ICONS[state]}"/></svg>` });
+  return template.content;
 }
 
-function cards(prs) {
-  const repos = new Map();
-  for (const pr of prs) repos.set(pr.repo, [...(repos.get(pr.repo) ?? []), pr]);
-  return [...repos].map(([repo, list]) => card(repo, list));
+function day(value) {
+  const date = new Date(value);
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year });
+}
+
+function row(pr) {
+  const state = pr.merged ? 'Merged' : 'Open';
+  return make('li', {}, make('a', { className: 'pr', href: pr.url }, icon(state),
+    make('span', { className: 'title' }, make('span', { className: 'hidden', textContent: `${state}: ` }), `${pr.title} `,
+      make('span', { className: 'num', textContent: `#${pr.url.split('/').pop()}` })),
+    make('time', { dateTime: pr.date, title: `${pr.merged ? 'Merged' : 'Opened'} ${day(pr.date)}`, textContent: day(pr.date) })));
+}
+
+function group(repo, prs) {
+  const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
+  const cell = make('div', {}, rows);
+  if (prs.length > LIMIT) {
+    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - LIMIT} more` });
+    more.onclick = () => {
+      const rest = prs.slice(LIMIT).map(row);
+      rows.append(...rest);
+      more.remove();
+      rest[0].firstChild.focus();
+    };
+    cell.append(more);
+  }
+  const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=40`, width: 20, height: 20, alt: '' });
+  return make('section', { className: 'repo' }, make('a', { className: 'name', href: `https://github.com/${repo}` }, image, repo), cell);
 }
 
 function show(prs) {
-  const section = (name, items) => items.length
-    ? [make('h2', {}, name, make('span', { textContent: items.length })), make('ul', {}, ...cards(items))]
-    : [];
-  const merged = prs.filter((pr) => pr.merged).sort((a, b) => b.date.localeCompare(a.date));
-  list.replaceChildren(...section('Merged', merged), ...section('Open', prs.filter((pr) => !pr.merged)));
+  const merged = prs.filter((pr) => pr.merged);
+  const views = { All: prs, Merged: merged, Open: prs.filter((pr) => !pr.merged) };
+  const repos = new Map();
+  for (const pr of views[filter].toSorted((a, b) => b.merged - a.merged || b.date.localeCompare(a.date))) {
+    repos.set(pr.repo, [...(repos.get(pr.repo) ?? []), pr]);
+  }
+  list.replaceChildren(...[...repos].map(([repo, items]) => group(repo, items)));
+  if (!repos.size) list.append(make('p', { className: 'note', textContent: 'Nothing here yet.' }));
+  filters.replaceChildren(...Object.entries(views).map(([name, items]) => {
+    const button = make('button', { type: 'button', textContent: `${name} ${items.length}`, ariaPressed: String(name === filter) });
+    button.onclick = () => {
+      filter = name;
+      show(prs);
+      filters.querySelector('[aria-pressed=true]').focus();
+    };
+    return button;
+  }));
 }
 
 async function load() {
@@ -106,7 +153,7 @@ async function load() {
     show(prs);
     try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), prs })); } catch {}
   } catch {
-    if (!saved) list.replaceChildren(make('p', { className: 'lead', textContent: 'GitHub did not answer. Try again in a minute, or use the link below.' }));
+    if (!saved) list.replaceChildren(make('p', { className: 'note', textContent: 'GitHub did not answer. Try again in a minute, or use the link below.' }));
   }
 }
 load();
