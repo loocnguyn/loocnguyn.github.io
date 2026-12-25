@@ -22,10 +22,17 @@ li+li{margin-top:12px}
 .pr img{flex:none;width:40px;height:40px;border-radius:10px;background:#333}
 .pr>span{min-width:0;overflow-wrap:anywhere}
 .pr b{font-size:16px;font-weight:600}
-.pr small{display:block;margin-top:2px;color:#bdbab6;font-size:14px;line-height:1.4}
-.pr time{margin-top:4px;font-size:13px}
+.pr small,.sub small{display:block;margin-top:2px;color:#bdbab6;font-size:14px;line-height:1.4}
+.pr time,.sub time{margin-top:4px;font-size:13px}
+details{background:#262626;border-radius:18px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 auto;border:solid #a3a19e;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+[open]>summary::after{transform:rotate(-135deg)}
+.sub{display:block;padding:10px 16px 10px 70px;border-radius:18px;overflow-wrap:anywhere;transition:background-color .15s}
+.sub small{margin:0}
 .all{display:inline-block;margin-top:36px;color:#bdbab6;text-decoration:underline;text-underline-offset:3px}
-@media(hover:hover){.pr:hover{background:#303030}li a:hover b{text-decoration:none}.all:hover{color:#e6e4e1}}
+@media(hover:hover){.pr:hover,.sub:hover{background:#303030}li a:hover b{text-decoration:none}.all:hover{color:#e6e4e1}}
 </style>
 </head>
 <body>
@@ -35,7 +42,6 @@ li+li{margin-top:12px}
 </header>
 <main>
 <h1>Pull requests</h1>
-<p class="lead">Changes I sent to other people's projects.</p>
 <div id="list" aria-live="polite"><p class="lead">Loading...</p></div>
 <a class="all" href="https://github.com/pulls?q=is%3Apr+author%3Aloocnguyn+-user%3Aloocnguyn">See them on GitHub</a>
 </main>
@@ -50,18 +56,31 @@ const make = (tag, props, ...children) => {
   return element;
 };
 
-function row({ repo, title, url, date, merged }) {
-  const day = new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const day = (date) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const when = ({ date, merged }) => make('time', { dateTime: date, textContent: `${merged ? 'Merged' : 'Opened'} ${day(date)}` });
+
+function card(repo, prs) {
   const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=80`, width: 40, height: 40, alt: '' });
-  return make('li', {}, make('a', { className: 'pr', href: url }, image, make('span', {},
-    make('b', { textContent: repo }),
-    make('small', { textContent: title }),
-    make('time', { dateTime: date, textContent: `${merged ? 'Merged' : 'Opened'} ${day}` }))));
+  const name = make('b', { textContent: repo });
+  if (prs.length === 1) {
+    const [pr] = prs;
+    return make('li', {}, make('a', { className: 'pr', href: pr.url }, image,
+      make('span', {}, name, make('small', { textContent: pr.title }), when(pr))));
+  }
+  return make('li', {}, make('details', {},
+    make('summary', { className: 'pr' }, image, make('span', {}, name, make('small', { textContent: `${prs.length} pull requests` }))),
+    ...prs.map((pr) => make('a', { className: 'sub', href: pr.url }, make('small', { textContent: pr.title }), when(pr)))));
+}
+
+function cards(prs) {
+  const repos = new Map();
+  for (const pr of prs) repos.set(pr.repo, [...(repos.get(pr.repo) ?? []), pr]);
+  return [...repos].map(([repo, list]) => card(repo, list));
 }
 
 function show(prs) {
   const section = (name, items) => items.length
-    ? [make('h2', {}, name, make('span', { textContent: items.length })), make('ul', {}, ...items.map(row))]
+    ? [make('h2', {}, name, make('span', { textContent: items.length })), make('ul', {}, ...cards(items))]
     : [];
   const merged = prs.filter((pr) => pr.merged).sort((a, b) => b.date.localeCompare(a.date));
   list.replaceChildren(...section('Merged', merged), ...section('Open', prs.filter((pr) => !pr.merged)));
