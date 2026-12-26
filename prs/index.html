@@ -25,8 +25,13 @@ h1{font-size:18px;line-height:28px;font-weight:600}
 button{font:inherit;color:#a3a19e;background:none;border:0;border-radius:6px;cursor:pointer}
 .filters button{min-height:32px;padding:0 10px}
 .filters [aria-pressed=true]{background:#303030;color:#e6e4e1}
-.repo{display:grid;grid-template-columns:308px 92px minmax(0,1fr);padding:4px 0;border-top:1px solid #2e2e2e}
-.name{display:flex;align-items:center;gap:8px;align-self:start;min-height:36px;padding:6px 12px 6px 0;font-weight:600;overflow-wrap:anywhere}
+.repo{display:grid;grid-template-columns:332px 92px minmax(0,1fr);padding:4px 0;border-top:1px solid #2e2e2e}
+.head{display:flex;align-self:start}
+.fold{flex:none;width:28px;height:36px;margin-left:-6px;padding:6px}
+.fold svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fold[aria-expanded=true] svg{transform:rotate(180deg)}
+.head>:only-child{margin-left:22px}
+.name{min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px 6px 0;font-weight:600;overflow-wrap:anywhere}
 .name img{flex:none;border-radius:4px;background:#333}
 .who{display:flex;flex-wrap:wrap;gap:0 10px;min-width:0}
 .stats{display:flex;gap:10px;color:#a3a19e;font-size:12px;font-weight:400;white-space:nowrap}
@@ -39,7 +44,6 @@ button{font:inherit;color:#a3a19e;background:none;border:0;border-radius:6px;cur
 .title{flex:1;min-width:0;overflow-wrap:anywhere}
 .num,time{color:#a3a19e}
 time{flex:none;font-variant-numeric:tabular-nums}
-.more{min-height:32px;padding:0 8px 0 34px}
 .note{padding:16px 0;color:#a3a19e}
 .all{display:inline-block;margin-top:12px;padding:6px 0;color:#a3a19e;text-decoration:underline;text-underline-offset:3px}
 .hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -50,9 +54,10 @@ body{padding:12px 16px 40px}
 .repo{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
 .items{grid-column:1/-1}
 .count{padding:4px 0}
+.fold{height:28px}
 .name{min-height:28px;padding:4px 0}
 .pr{padding:8px 0}
-.more{padding-left:26px}
+.pr{padding-left:22px}
 }
 </style>
 </head>
@@ -158,31 +163,29 @@ async function loadStats(prs) {
 function group(repo, prs) {
   const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
   const cell = make('div', { className: 'items' }, rows);
+  const head = make('div', { className: 'head' });
   if (prs.length > LIMIT) {
     const rest = prs.slice(LIMIT).map(row);
-    const label = `Show ${rest.length} more`;
-    const more = make('button', { className: 'more', type: 'button', textContent: label, ariaExpanded: 'false' });
-    more.onclick = () => {
-      const open = more.ariaExpanded === 'false';
-      more.ariaExpanded = String(open);
-      more.textContent = open ? 'Show less' : label;
-      if (open) {
-        rows.append(...rest);
-        rest[0].firstChild.focus({ preventScroll: true });
-      } else {
-        rest.forEach((item) => item.remove());
-        more.scrollIntoView({ block: 'center' });
-      }
+    const label = `Show ${rest.length} more in ${repo}`;
+    const fold = make('button', { className: 'fold', type: 'button', title: label, ariaLabel: label, ariaExpanded: 'false',
+      innerHTML: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' });
+    fold.onclick = () => {
+      const open = fold.ariaExpanded === 'false';
+      fold.ariaExpanded = String(open);
+      fold.title = fold.ariaLabel = open ? `Show less in ${repo}` : label;
+      if (open) rows.append(...rest);
+      else rest.forEach((item) => item.remove());
     };
-    cell.append(more);
+    head.append(fold);
   }
   const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=40`, width: 20, height: 20, alt: '' });
   const counts = make('span', { className: 'stats' });
   counts.dataset.repo = repo;
   const count = make('div', { className: 'count' });
   Object.assign(count.dataset, { repo, prs: prs.length });
-  return make('section', { className: 'repo' }, make('a', { className: 'name', href: `https://github.com/${repo}` }, image,
-    make('span', { className: 'who' }, make('span', { textContent: repo }), counts)), count, cell);
+  head.append(make('a', { className: 'name', href: `https://github.com/${repo}` }, image,
+    make('span', { className: 'who' }, make('span', { textContent: repo }), counts)));
+  return make('section', { className: 'repo' }, head, count, cell);
 }
 
 function show(prs) {
