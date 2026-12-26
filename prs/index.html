@@ -97,12 +97,14 @@ function row(pr) {
 }
 
 function group(repo, prs) {
-  const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
+  // Merged ones come first and are never hidden
+  const shown = Math.max(LIMIT, prs.filter((pr) => pr.merged).length);
+  const rows = make('ul', {}, ...prs.slice(0, shown).map(row));
   const cell = make('div', {}, rows);
-  if (prs.length > LIMIT) {
-    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - LIMIT} more` });
+  if (prs.length > shown) {
+    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - shown} more` });
     more.onclick = () => {
-      const rest = prs.slice(LIMIT).map(row);
+      const rest = prs.slice(shown).map(row);
       rows.append(...rest);
       more.remove();
       rest[0].firstChild.focus();
@@ -139,9 +141,16 @@ async function load() {
   if (saved) show(saved.prs);
   if (saved && Date.now() - saved.at < 10 * 60 * 1000) return;
   try {
-    const response = await fetch(API);
-    if (!response.ok) throw new Error(response.status);
-    const prs = (await response.json()).items
+    const found = [];
+    for (let page = 1, total = 1; found.length < total; page++) {
+      const response = await fetch(`${API}&page=${page}`);
+      if (!response.ok) throw new Error(response.status);
+      const { items, total_count } = await response.json();
+      if (!items.length) break;
+      found.push(...items);
+      total = total_count;
+    }
+    const prs = found
       .filter((pr) => pr.state === 'open' || pr.pull_request.merged_at)
       .map((pr) => ({
         repo: pr.repository_url.split('/repos/')[1],
