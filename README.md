@@ -6,7 +6,7 @@
 | https://loocnguyn.github.io/projects/ | Where to go: releases, tools or games |
 | https://loocnguyn.github.io/releases/ | Apps that people use together |
 | https://loocnguyn.github.io/tools/ | Free tools, each used by one person at a time |
-| https://loocnguyn.github.io/prs/ | My open and merged pull requests, read live from GitHub |
+| https://loocnguyn.github.io/prs/ | Public contribution: my merged and open pull requests, read live from GitHub |
 
 The links page is `index.html`: edit it and push to `main`.
 

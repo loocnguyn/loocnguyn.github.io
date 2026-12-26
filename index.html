@@ -89,7 +89,7 @@ h1{font-size:20px}
 <li><a class="row" href="mailto:locbignood113@gmail.com"><span class="ico"><svg viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span><span><b>Email</b><small>locbignood113@gmail.com</small></span></a></li>
 </ul>
 <a class="row make" href="projects/"><img src="art/make.webp" width="40" height="40" alt=""><span><b>Things I make</b><small>Apps, tools and games</small></span></a>
-<a class="row prs" href="prs/"><span class="ico tile pr"><svg viewBox="-4 -4 24 24" aria-hidden="true"><path fill="#fff" d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg></span><span><b>Pull requests</b><small>What I sent to other projects</small></span></a>
+<a class="row prs" href="prs/"><span class="ico tile pr"><svg viewBox="-4 -4 24 24" aria-hidden="true"><path fill="#fff" d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg></span><span><b>Public contribution</b><small>What I sent to other projects</small></span></a>
 <figure class="quote">
 <blockquote><span>“I was ready to die anytime. But then I met a special woman. </span><span>She made me want to go on living. For the first time, I was afraid of death.”</span></blockquote>
 <figcaption>Spike Spiegel, <cite>Cowboy Bebop: The Movie</cite> (2001)</figcaption>
@@ -101,11 +101,9 @@ const b = document.querySelector('.share');
 b.onclick = async () => {
   const url = location.href;
   try {
-    if (navigator.share) return await navigator.share({ title: document.title, url });
     await navigator.clipboard.writeText(url);
     b.textContent = 'Link copied';
-  } catch (e) {
-    if (e.name === 'AbortError') return;
+  } catch {
     b.textContent = 'Copy failed';
   }
   setTimeout(() => (b.textContent = 'Share'), 2000);
