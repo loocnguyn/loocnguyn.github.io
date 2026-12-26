@@ -30,13 +30,14 @@ button{font:inherit;color:#a3a19e;background:none;border:0;border-radius:6px;cur
 .fold{flex:none;width:28px;height:36px;margin-left:-6px;padding:6px}
 .fold svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .fold[aria-expanded=true] svg{transform:rotate(180deg)}
-.head>:only-child{margin-left:22px}
 .name{min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px 6px 0;font-weight:600;overflow-wrap:anywhere}
 .name img{flex:none;border-radius:4px;background:#333}
 .who{display:flex;flex-wrap:wrap;gap:0 10px;min-width:0}
 .stats{display:flex;gap:10px;color:#a3a19e;font-size:12px;font-weight:400;white-space:nowrap}
 .stats span{display:flex;align-items:center;gap:4px}
 .stats svg{width:12px;height:12px;fill:currentColor}
+.repo{cursor:pointer}
+.latest{padding:8px;text-align:right}
 .count{padding:8px 12px 8px 0;color:#a3a19e;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr{display:flex;gap:10px;min-height:36px;padding:8px;border-radius:6px}
 .pr svg{flex:none;width:16px;height:16px;margin-top:2px;fill:#3fb950}
@@ -53,6 +54,7 @@ body{padding:12px 16px 40px}
 .filters{width:100%;margin-left:-10px}
 .repo{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
 .items{grid-column:1/-1}
+.latest{display:none}
 .count{padding:4px 0}
 .fold{height:28px}
 .name{min-height:28px;padding:4px 0}
@@ -75,7 +77,6 @@ body{padding:12px 16px 40px}
 const API = 'https://api.github.com/search/issues?q=type:pr+author:loocnguyn+-user:loocnguyn&sort=created&per_page=100';
 const KEY = 'prs';
 const STATS_KEY = 'repos';
-const LIMIT = 2;
 const ICONS = {
   Merged: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z',
   Stars: 'M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z',
@@ -161,23 +162,12 @@ async function loadStats(prs) {
 }
 
 function group(repo, prs) {
-  const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
-  const cell = make('div', { className: 'items' }, rows);
-  const head = make('div', { className: 'head' });
-  if (prs.length > LIMIT) {
-    const rest = prs.slice(LIMIT).map(row);
-    const label = `Show ${rest.length} more in ${repo}`;
-    const fold = make('button', { className: 'fold', type: 'button', title: label, ariaLabel: label, ariaExpanded: 'false',
-      innerHTML: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' });
-    fold.onclick = () => {
-      const open = fold.ariaExpanded === 'false';
-      fold.ariaExpanded = String(open);
-      fold.title = fold.ariaLabel = open ? `Show less in ${repo}` : label;
-      if (open) rows.append(...rest);
-      else rest.forEach((item) => item.remove());
-    };
-    head.append(fold);
-  }
+  const rows = make('ul', {}, ...prs.map(row));
+  const latest = make('div', { className: 'latest' }, make('time', { dateTime: prs[0].date, textContent: day(prs[0].date) }));
+  const cell = make('div', { className: 'items' }, latest);
+  const fold = make('button', { className: 'fold', type: 'button', ariaLabel: `Pull requests in ${repo}`, ariaExpanded: 'false',
+    innerHTML: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' });
+  const head = make('div', { className: 'head' }, fold);
   const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=40`, width: 20, height: 20, alt: '' });
   const counts = make('span', { className: 'stats' });
   counts.dataset.repo = repo;
@@ -185,7 +175,15 @@ function group(repo, prs) {
   Object.assign(count.dataset, { repo, prs: prs.length });
   head.append(make('a', { className: 'name', href: `https://github.com/${repo}` }, image,
     make('span', { className: 'who' }, make('span', { textContent: repo }), counts)));
-  return make('section', { className: 'repo' }, head, count, cell);
+  const section = make('section', { className: 'repo' }, head, count, cell);
+  // The whole line opens the list, the button is there for the keyboard and screen readers
+  section.onclick = (event) => {
+    if (event.target.closest('a')) return;
+    const open = fold.ariaExpanded === 'false';
+    fold.ariaExpanded = String(open);
+    cell.replaceChildren(open ? rows : latest);
+  };
+  return section;
 }
 
 function show(prs) {
