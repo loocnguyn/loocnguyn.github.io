@@ -20,6 +20,14 @@ for (const p of projects) {
   if (p.page === "releases" && !/^\d{4}-\d\d-\d\d$/.test(p.date)) throw new Error(`${p.name}: a release needs a date`);
 }
 
+// under the three big cards: games to play in the browser, pictures in games/
+const games = ["Dungeon Golf", "Walkies", "Rug Runner", "Hungry Vine", "Trip Hazard", "Let Go", "Bad Umbrella", "Timber Kick"].map((name) => {
+  const slug = name.toLowerCase().replaceAll(" ", "-");
+  return `<li><a href="https://loocnguyn.itch.io/${slug}">
+<img src="../games/${slug}.webp" width="420" height="333" alt="" loading="lazy">
+<b>${name}</b></a></li>`;
+});
+
 for (const [slug, { title, description, list }] of Object.entries(pages)) {
   const items = list.filter((p) => p.page === slug).map((p, i) => `<li><a href="${escape(p.url)}">
 ${p.art ? `<img class="art" src="../art/${p.art}.webp" width="640" height="440" alt="">` : `<span class="cover" style="background:${escape(p.color)}"><img src="../shots/${p.shot}.webp" width="640" height="400" alt=""${i > 3 ? ' loading="lazy"' : ""}></span>`}
@@ -50,7 +58,7 @@ ${slug === "projects" ? "" : `<nav>\n${nav}\n<a href="https://loocnguyn.itch.io"
 <ul>
 ${items.join("\n")}
 </ul>
-</main>
+${slug === "projects" ? `<h2>Play one now</h2>\n<ul class="games">\n${games.join("\n")}\n</ul>\n` : ""}</main>
 </body>
 </html>
 `);
