@@ -153,10 +153,15 @@ async function load() {
     show(prs);
     try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), prs })); } catch {}
   } catch {
-    if (!saved) list.replaceChildren(make('p', { className: 'note', textContent: 'GitHub did not answer. Try again in a minute, or use the link below.' }));
+    const note = make('p', { className: 'note', textContent: 'GitHub did not answer. Try again in a minute, or use the link below.' });
+    if (!saved) return list.replaceChildren(note);
+    note.textContent = `GitHub did not answer. This list is from ${new Date(saved.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, so some states can be old.`;
+    list.prepend(note);
   }
 }
 load();
+// A tab left open gets the new states when it is looked at again
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>
