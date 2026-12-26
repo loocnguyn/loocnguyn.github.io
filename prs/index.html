@@ -69,7 +69,7 @@ const ICONS = {
 };
 const list = document.querySelector('#list');
 const filters = document.querySelector('.filters');
-let filter = 'All';
+let filter = 'Merged';
 
 const make = (tag, props, ...children) => {
   const element = Object.assign(document.createElement(tag), props);
@@ -97,8 +97,7 @@ function row(pr) {
 }
 
 function group(repo, prs) {
-  // Merged ones come first and are never hidden
-  const shown = Math.max(LIMIT, prs.filter((pr) => pr.merged).length);
+  const shown = filter === 'Merged' ? prs.length : LIMIT;
   const rows = make('ul', {}, ...prs.slice(0, shown).map(row));
   const cell = make('div', {}, rows);
   if (prs.length > shown) {
@@ -116,10 +115,9 @@ function group(repo, prs) {
 }
 
 function show(prs) {
-  const merged = prs.filter((pr) => pr.merged);
-  const views = { All: prs, Merged: merged, Open: prs.filter((pr) => !pr.merged) };
+  const views = { Merged: prs.filter((pr) => pr.merged), Open: prs.filter((pr) => !pr.merged) };
   const repos = new Map();
-  for (const pr of views[filter].toSorted((a, b) => b.merged - a.merged || b.date.localeCompare(a.date))) {
+  for (const pr of views[filter].toSorted((a, b) => b.date.localeCompare(a.date))) {
     repos.set(pr.repo, [...(repos.get(pr.repo) ?? []), pr]);
   }
   list.replaceChildren(...[...repos].map(([repo, items]) => group(repo, items)));
