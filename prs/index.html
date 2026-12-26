@@ -25,13 +25,14 @@ h1{font-size:18px;line-height:28px;font-weight:600}
 button{font:inherit;color:#a3a19e;background:none;border:0;border-radius:6px;cursor:pointer}
 .filters button{min-height:32px;padding:0 10px}
 .filters [aria-pressed=true]{background:#303030;color:#e6e4e1}
-.repo{display:grid;grid-template-columns:304px minmax(0,1fr);padding:4px 0;border-top:1px solid #2e2e2e}
+.repo{display:grid;grid-template-columns:308px 92px minmax(0,1fr);padding:4px 0;border-top:1px solid #2e2e2e}
 .name{display:flex;align-items:center;gap:8px;align-self:start;min-height:36px;padding:6px 12px 6px 0;font-weight:600;overflow-wrap:anywhere}
 .name img{flex:none;border-radius:4px;background:#333}
 .who{display:flex;flex-wrap:wrap;gap:0 10px;min-width:0}
 .stats{display:flex;gap:10px;color:#a3a19e;font-size:12px;font-weight:400;white-space:nowrap}
 .stats span{display:flex;align-items:center;gap:4px}
 .stats svg{width:12px;height:12px;fill:currentColor}
+.count{padding:8px 12px 8px 0;color:#a3a19e;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr{display:flex;gap:10px;min-height:36px;padding:8px;border-radius:6px}
 .pr svg{flex:none;width:16px;height:16px;margin-top:2px;fill:#3fb950}
 .pr .merged{fill:#ab7df8}
@@ -46,7 +47,9 @@ time{flex:none;font-variant-numeric:tabular-nums}
 @media(max-width:700px){
 body{padding:12px 16px 40px}
 .filters{width:100%;margin-left:-10px}
-.repo{display:block;padding:6px 0}
+.repo{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
+.items{grid-column:1/-1}
+.count{padding:4px 0}
 .name{min-height:28px;padding:4px 0}
 .pr{padding:8px 0}
 .more{padding-left:26px}
@@ -67,7 +70,7 @@ body{padding:12px 16px 40px}
 const API = 'https://api.github.com/search/issues?q=type:pr+author:loocnguyn+-user:loocnguyn&sort=created&per_page=100';
 const KEY = 'prs';
 const STATS_KEY = 'repos';
-const LIMIT = 4;
+const LIMIT = 3;
 const ICONS = {
   Merged: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z',
   Stars: 'M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z',
@@ -78,6 +81,7 @@ const list = document.querySelector('#list');
 const filters = document.querySelector('.filters');
 let filter = 'Merged';
 let stats = {};
+let commits = {};
 
 const make = (tag, props, ...children) => {
   const element = Object.assign(document.createElement(tag), props);
@@ -104,7 +108,15 @@ function row(pr) {
     make('time', { dateTime: pr.date, title: `${pr.merged ? 'Merged' : 'Opened'} ${day(pr.date)}`, textContent: day(pr.date) })));
 }
 
+function fillCount(element) {
+  const { repo, prs } = element.dataset;
+  // A merged pull request is at least one commit, also when the saved numbers are older than it
+  const number = filter === 'Merged' ? Math.max(commits[repo] ?? 0, prs) : Number(prs);
+  element.textContent = filter === 'Merged' ? `${number} commit${number === 1 ? '' : 's'}` : `${number} open`;
+}
+
 function fillStats() {
+  list.querySelectorAll('.count').forEach(fillCount);
   const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
   for (const element of list.querySelectorAll('.stats')) {
     const counts = stats[element.dataset.repo];
@@ -114,34 +126,42 @@ function fillStats() {
   }
 }
 
-// One request for the stars and forks of all the repositories, at most once a day
+// One request for the stars and forks of all the repositories and one for the commits in them, at most once a day
 async function loadStats(prs) {
   // shortcut: a search returns 100 repositories, split it when there are more
   const repos = [...new Set(prs.map((pr) => pr.repo))].slice(0, 100);
   let saved;
   try { saved = JSON.parse(localStorage.getItem(STATS_KEY)); } catch {}
   stats = saved?.stats ?? {};
+  commits = saved?.commits ?? {};
   fillStats();
-  if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000 && repos.every((repo) => saved.asked.includes(repo))) return;
+  if (saved?.commits && Date.now() - saved.at < 24 * 60 * 60 * 1000 && repos.every((repo) => saved.asked.includes(repo))) return;
   try {
-    const response = await fetch(`https://api.github.com/search/repositories?per_page=100&q=${repos.map((repo) => `repo:${repo}`).join('+')}`);
-    if (!response.ok) return;
-    const { items } = await response.json();
+    const only = (names) => names.map((repo) => `repo:${repo}`).join('+');
+    const merged = repos.filter((repo) => prs.some((pr) => pr.merged && pr.repo === repo));
+    // shortcut: only the newest 100 commits are counted, ask for more pages when there are more
+    const responses = await Promise.all([
+      fetch(`https://api.github.com/search/repositories?per_page=100&q=${only(repos)}`),
+      fetch(`https://api.github.com/search/commits?per_page=100&sort=author-date&q=author:loocnguyn+${only(merged)}`),
+    ]);
+    if (responses.some((response) => !response.ok)) return;
+    const [{ items }, landed] = await Promise.all(responses.map((response) => response.json()));
+    commits = {};
+    for (const { repository } of landed.items) commits[repository.full_name] = (commits[repository.full_name] ?? 0) + 1;
     const found = new Map(items.map((item) => [item.full_name.toLowerCase(), [item.stargazers_count, item.forks_count]]));
     stats = Object.fromEntries(repos.filter((repo) => found.has(repo.toLowerCase())).map((repo) => [repo, found.get(repo.toLowerCase())]));
     fillStats();
-    localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), asked: repos, stats }));
+    localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), asked: repos, stats, commits }));
   } catch {}
 }
 
 function group(repo, prs) {
-  const shown = filter === 'Merged' ? prs.length : LIMIT;
-  const rows = make('ul', {}, ...prs.slice(0, shown).map(row));
-  const cell = make('div', {}, rows);
-  if (prs.length > shown) {
-    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - shown} more` });
+  const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
+  const cell = make('div', { className: 'items' }, rows);
+  if (prs.length > LIMIT) {
+    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - LIMIT} more` });
     more.onclick = () => {
-      const rest = prs.slice(shown).map(row);
+      const rest = prs.slice(LIMIT).map(row);
       rows.append(...rest);
       more.remove();
       rest[0].firstChild.focus();
@@ -151,8 +171,10 @@ function group(repo, prs) {
   const image = make('img', { src: `https://github.com/${repo.split('/')[0]}.png?size=40`, width: 20, height: 20, alt: '' });
   const counts = make('span', { className: 'stats' });
   counts.dataset.repo = repo;
+  const count = make('div', { className: 'count' });
+  Object.assign(count.dataset, { repo, prs: prs.length });
   return make('section', { className: 'repo' }, make('a', { className: 'name', href: `https://github.com/${repo}` }, image,
-    make('span', { className: 'who' }, make('span', { textContent: repo }), counts)), cell);
+    make('span', { className: 'who' }, make('span', { textContent: repo }), counts)), count, cell);
 }
 
 function show(prs) {
