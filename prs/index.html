@@ -159,12 +159,20 @@ function group(repo, prs) {
   const rows = make('ul', {}, ...prs.slice(0, LIMIT).map(row));
   const cell = make('div', { className: 'items' }, rows);
   if (prs.length > LIMIT) {
-    const more = make('button', { className: 'more', type: 'button', textContent: `Show ${prs.length - LIMIT} more` });
+    const rest = prs.slice(LIMIT).map(row);
+    const label = `Show ${rest.length} more`;
+    const more = make('button', { className: 'more', type: 'button', textContent: label, ariaExpanded: 'false' });
     more.onclick = () => {
-      const rest = prs.slice(LIMIT).map(row);
-      rows.append(...rest);
-      more.remove();
-      rest[0].firstChild.focus();
+      const open = more.ariaExpanded === 'false';
+      more.ariaExpanded = String(open);
+      more.textContent = open ? 'Show less' : label;
+      if (open) {
+        rows.append(...rest);
+        rest[0].firstChild.focus({ preventScroll: true });
+      } else {
+        rest.forEach((item) => item.remove());
+        more.scrollIntoView({ block: 'center' });
+      }
     };
     cell.append(more);
   }
