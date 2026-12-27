@@ -117,11 +117,15 @@ function fillCount(element) {
   const { repo, prs } = element.dataset;
   // A merged pull request is at least one commit, also when the saved numbers are older than it
   const number = filter === 'Merged' ? Math.max(commits[repo] ?? 0, prs) : Number(prs);
+  element.dataset.number = number;
   element.textContent = filter === 'Merged' ? `${number} commit${number === 1 ? '' : 's'}` : `${number} open`;
 }
 
 function fillStats() {
   list.querySelectorAll('.count').forEach(fillCount);
+  // The repository with the most first, the newest first among equals
+  const number = (section) => Number(section.querySelector('.count').dataset.number);
+  list.append(...[...list.querySelectorAll('.repo')].toSorted((a, b) => number(b) - number(a)));
   const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
   for (const element of list.querySelectorAll('.stats')) {
     const counts = stats[element.dataset.repo];
